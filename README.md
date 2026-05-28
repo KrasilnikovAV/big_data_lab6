@@ -124,4 +124,3 @@ spark-submit \
 ```text
 dist/big_data_lab6_mysql_kmeans.zip
 ```
-# big_data_lab6

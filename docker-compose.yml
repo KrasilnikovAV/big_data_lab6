@@ -1,0 +1,63 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: big_data_lab6
+      MYSQL_USER: lab6
+      MYSQL_PASSWORD: lab6
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./data/mysql_init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -proot --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  kmeans:
+    build: .
+    image: big-data-lab6-mysql-kmeans:latest
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mysql-loader:
+        condition: service_completed_successfully
+    environment:
+      MYSQL_URL: jdbc:mysql://mysql:3306/big_data_lab6?allowPublicKeyRetrieval=true&useSSL=false
+      MYSQL_USER: lab6
+      MYSQL_PASSWORD: lab6
+      MYSQL_SOURCE_TABLE: product_nutrition
+      MYSQL_RESULTS_PREFIX: kmeans_
+      OUTPUT_DIR: outputs/mysql_kmeans
+      KMEANS_K: "5"
+    volumes:
+      - ./outputs:/app/outputs
+
+  mysql-loader:
+    build: .
+    image: big-data-lab6-mysql-kmeans:latest
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_URL: jdbc:mysql://mysql:3306/big_data_lab6?allowPublicKeyRetrieval=true&useSSL=false
+      MYSQL_USER: lab6
+      MYSQL_PASSWORD: lab6
+      MYSQL_SOURCE_TABLE: product_nutrition
+      OPENFOODFACTS_INPUT: data/sample_openfoodfacts.csv
+    command:
+      - /opt/spark/bin/spark-submit
+      - src/load_openfoodfacts_to_mysql.py
+
+  wordcount:
+    build: .
+    image: big-data-lab6-mysql-kmeans:latest
+    command:
+      - /opt/spark/bin/spark-submit
+      - src/wordcount.py
+
+volumes:
+  mysql_data:

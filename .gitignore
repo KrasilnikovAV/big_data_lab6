@@ -1,0 +1,16 @@
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+.*.crc
+
+# Local Spark/runtime files
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Generated outputs
+outputs/
+
+# Keep the final checked distribution archive, ignore temporary stage directory.
+dist/big_data_lab6_mysql_kmeans/
