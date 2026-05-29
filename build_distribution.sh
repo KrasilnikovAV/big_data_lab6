@@ -16,8 +16,6 @@ cp Dockerfile "${STAGE_DIR}/"
 cp .dockerignore "${STAGE_DIR}/"
 cp docker-compose.yml "${STAGE_DIR}/"
 cp build_distribution.sh "${STAGE_DIR}/"
-cp input.txt "${STAGE_DIR}/"
-
 mkdir -p "${STAGE_DIR}/src"
 cp src/wordcount.py "${STAGE_DIR}/src/"
 cp src/kmeans_mysql.py "${STAGE_DIR}/src/"
@@ -26,6 +24,7 @@ cp -R src/spark_jobs "${STAGE_DIR}/src/"
 cp -R src/sql "${STAGE_DIR}/src/"
 
 mkdir -p "${STAGE_DIR}/data"
+cp data/data_for_wordcount.txt "${STAGE_DIR}/data/"
 cp data/sample_openfoodfacts.csv "${STAGE_DIR}/data/"
 cp -R data/mysql_init "${STAGE_DIR}/data/"
 

@@ -35,7 +35,7 @@ salt_100g DOUBLE
 ```
 
 В репозитории добавлен файл `data/mysql_init/001_schema.sql`, который создает
-базу `big_data_lab6`, исходную таблицу и таблицы результатов. Подготовленный
+базу `big_data_lab6`, исходную таблицу и итоговую таблицу кластеров. Подготовленный
 датасет `data/sample_openfoodfacts.csv` содержит 10 000 строк и загружается в
 MySQL отдельным Spark-загрузчиком `src/load_openfoodfacts_to_mysql.py`.
 
@@ -44,8 +44,8 @@ MySQL отдельным Spark-загрузчиком `src/load_openfoodfacts_to
 - `src/kmeans_mysql.py` - точка входа для `spark-submit`.
 - `src/load_openfoodfacts_to_mysql.py` - точка входа загрузчика датасета.
 - `src/sql/mysql.py` - MySQL/JDBC подключение, чтение и запись таблиц.
-- `src/spark_jobs/kmeans.py` - очистка данных, обучение, метрики, локальные
-  артефакты и запись результатов.
+- `src/spark_jobs/kmeans.py` - класс `KMeansJob`: очистка данных,
+  обучение, метрики, локальные артефакты и запись результатов.
 - `src/spark_jobs/openfoodfacts_loader.py` - импорт OpenFoodFacts CSV в MySQL.
 
 ## Протокол взаимодействия
@@ -58,8 +58,8 @@ MySQL отдельным Spark-загрузчиком `src/load_openfoodfacts_to
    `MYSQL_URL`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_SOURCE_TABLE`.
 3. Spark читает исходную таблицу командой `spark.read.format("jdbc")`.
 4. После обучения Spark пишет результаты через `DataFrame.write.format("jdbc")`
-   в режиме `append`.
-5. Каждый запуск получает отдельный `run_id`; все итоговые таблицы содержат
+   в режиме `append` в таблицу `kmeans_clusters`.
+5. Каждый запуск получает отдельный `run_id`; итоговая таблица содержит
    `run_id` и `created_at`.
 
 ## Модель
@@ -85,11 +85,10 @@ MySQL отдельным Spark-загрузчиком `src/load_openfoodfacts_to
 
 ## Таблицы результатов
 
-- `kmeans_run_metrics` - параметры запуска, число строк, silhouette score,
-  локальный путь к сохраненной модели.
-- `kmeans_cluster_sizes` - количество объектов в каждом кластере.
-- `kmeans_cluster_means` - средние значения признаков по кластерам.
-- `kmeans_cluster_examples` - примеры продуктов для каждого кластера.
+- `kmeans_clusters` - по одной строке на кластер; содержит размер кластера,
+  средние значения признаков и метаданные запуска (`run_id`, `k`, `seed`,
+  `rows_before_cleaning`, `rows_after_cleaning`, `rows_for_training`,
+  `silhouette`, `model_path`, `created_at`).
 
 ## Запуск
 
@@ -112,7 +111,7 @@ docker compose exec mysql mysql -ulab6 -plab6 big_data_lab6 \
 
 ```bash
 docker compose exec mysql mysql -ulab6 -plab6 big_data_lab6 \
-  -e "SELECT run_id, rows_for_training, silhouette, created_at FROM kmeans_run_metrics;"
+  -e "SELECT run_id, cluster_id, cluster_count, silhouette, created_at FROM kmeans_clusters;"
 ```
 
 ## Результат

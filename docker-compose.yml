@@ -30,7 +30,7 @@ services:
       MYSQL_USER: lab6
       MYSQL_PASSWORD: lab6
       MYSQL_SOURCE_TABLE: product_nutrition
-      MYSQL_RESULTS_PREFIX: kmeans_
+      MYSQL_RESULTS_TABLE: kmeans_clusters
       OUTPUT_DIR: outputs/mysql_kmeans
       KMEANS_K: "5"
     volumes:

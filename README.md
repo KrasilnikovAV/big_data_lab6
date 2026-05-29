@@ -12,6 +12,7 @@
 - `src/spark_jobs/` - Spark-логика загрузки датасета и обучения KMeans.
 - `src/sql/` - MySQL/JDBC подключение и операции чтения/записи.
 - `src/wordcount.py` - короткая проверка запуска Spark.
+- `data/data_for_wordcount.txt` - входной текст для `src/wordcount.py`.
 - `data/sample_openfoodfacts.csv` - подготовленный датасет OpenFoodFacts на 10 000 строк.
 - `data/mysql_init/001_schema.sql` - схема MySQL и таблицы результатов.
 - `src/load_openfoodfacts_to_mysql.py` - загрузка всего датасета в MySQL.
@@ -26,9 +27,9 @@
 1. При старте модель открывает JDBC-подключение к MySQL.
 2. Исходные данные выгружаются из таблицы `product_nutrition`.
 3. Spark очищает данные, обучает KMeans и формирует метрики.
-4. После завершения обучения результаты загружаются в MySQL в таблицы:
-   `kmeans_run_metrics`, `kmeans_cluster_sizes`, `kmeans_cluster_means`,
-   `kmeans_cluster_examples`.
+4. После завершения обучения результаты загружаются в MySQL в таблицу
+   `kmeans_clusters`, где каждая строка описывает один кластер и содержит
+   статистики запуска.
 
 Параметры подключения задаются переменными окружения или CLI-аргументами:
 
@@ -37,7 +38,7 @@ MYSQL_URL
 MYSQL_USER
 MYSQL_PASSWORD
 MYSQL_SOURCE_TABLE
-MYSQL_RESULTS_PREFIX
+MYSQL_RESULTS_TABLE
 KMEANS_K
 OUTPUT_DIR
 ```
@@ -56,8 +57,9 @@ energy_kcal_100g, fat_100g, carbohydrates_100g,
 sugars_100g, proteins_100g, salt_100g
 ```
 
+В базе используются только 2 таблицы: `product_nutrition` и `kmeans_clusters`.
 Результаты помечаются `run_id` и `created_at`, поэтому несколько запусков можно
-хранить в одной базе без перезаписи истории.
+хранить в одной итоговой таблице без перезаписи истории.
 
 ## Запуск в Docker
 
@@ -73,7 +75,7 @@ docker compose run --rm kmeans
 
 ```bash
 docker compose exec mysql mysql -ulab6 -plab6 big_data_lab6 \
-  -e "SELECT * FROM kmeans_run_metrics ORDER BY created_at DESC LIMIT 3;"
+  -e "SELECT run_id, cluster_id, cluster_count, silhouette FROM kmeans_clusters ORDER BY created_at DESC, cluster_id LIMIT 10;"
 ```
 
 Проверить, что в MySQL загружен весь датасет:
