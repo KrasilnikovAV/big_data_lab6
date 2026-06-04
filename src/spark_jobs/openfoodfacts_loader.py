@@ -1,5 +1,6 @@
-from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, regexp_replace, trim
+
+from spark_config import build_spark_session
 
 
 NUMERIC_COLUMNS = [
@@ -13,13 +14,12 @@ NUMERIC_COLUMNS = [
 
 
 def build_spark(master, jdbc_jar):
-    builder = SparkSession.builder.appName("OpenFoodFactsMySQLLoader").master(master)
-    if jdbc_jar:
-        builder = builder.config("spark.jars", jdbc_jar)
-
-    spark = builder.getOrCreate()
-    spark.sparkContext.setLogLevel("ERROR")
-    return spark
+    extra_config = {"spark.jars": jdbc_jar} if jdbc_jar else None
+    return build_spark_session(
+        app_name="OpenFoodFactsMySQLLoader",
+        master=master,
+        extra_config=extra_config,
+    )
 
 
 def load_openfoodfacts_to_mysql(args, mysql):

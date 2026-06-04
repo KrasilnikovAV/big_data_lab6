@@ -1,7 +1,8 @@
 import argparse
 
-from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, explode, lower, split
+
+from spark_config import build_spark_session
 
 
 class WordCountJob:
@@ -21,14 +22,7 @@ class WordCountJob:
         return cls(input_path=args.input)
 
     def build_spark(self):
-        spark = (
-            SparkSession.builder
-            .appName("WordCount")
-            .master("local[*]")
-            .getOrCreate()
-        )
-        spark.sparkContext.setLogLevel("ERROR")
-        return spark
+        return build_spark_session(app_name="WordCount")
 
     def run(self):
         self.spark = self.build_spark()

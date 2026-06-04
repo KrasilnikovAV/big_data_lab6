@@ -9,6 +9,7 @@
 ## Состав
 
 - `src/kmeans_mysql.py` - обучение модели и обмен данными с MySQL.
+- `src/spark_config.py` - общая конфигурация SparkSession и дефолтные лимиты ресурсов.
 - `src/spark_jobs/` - Spark-логика загрузки датасета и обучения KMeans.
 - `src/sql/` - MySQL/JDBC подключение и операции чтения/записи.
 - `src/wordcount.py` - короткая проверка запуска Spark.
@@ -114,6 +115,10 @@ spark-submit \
   --mysql-user lab6 \
   --mysql-password lab6
 ```
+
+Базовые настройки Spark вынесены в `src/spark_config.py`. По умолчанию проект
+использует умеренные ресурсы: `local[2]`, `1g` для driver/executor,
+`spark.executor.cores=1`, `spark.sql.shuffle.partitions=4`.
 
 ## Сборка дистрибутива
 

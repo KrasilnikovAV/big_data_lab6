@@ -1,5 +1,6 @@
 import argparse
 
+from spark_config import DEFAULT_SPARK_MASTER
 from spark_jobs.kmeans import run_kmeans
 from sql.mysql import MySQLClient, add_mysql_arguments, env, mysql_config_from_args
 
@@ -9,7 +10,7 @@ def parse_args():
         description="Train Spark ML KMeans on data loaded from MySQL and write results back to MySQL."
     )
     add_mysql_arguments(parser)
-    parser.add_argument("--spark-master", default=env("SPARK_MASTER", "local[*]"))
+    parser.add_argument("--spark-master", default=env("SPARK_MASTER", DEFAULT_SPARK_MASTER))
     parser.add_argument("--jdbc-jar", default=env("MYSQL_CONNECTOR_JAR", ""))
     parser.add_argument("--source-table", default=env("MYSQL_SOURCE_TABLE", "product_nutrition"))
     parser.add_argument("--results-table", default=env("MYSQL_RESULTS_TABLE", "kmeans_clusters"))

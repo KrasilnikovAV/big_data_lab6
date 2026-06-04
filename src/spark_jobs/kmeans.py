@@ -8,8 +8,9 @@ from pyspark.ml import Pipeline
 from pyspark.ml.clustering import KMeans
 from pyspark.ml.evaluation import ClusteringEvaluator
 from pyspark.ml.feature import StandardScaler, VectorAssembler
-from pyspark.sql import SparkSession
 from pyspark.sql.functions import avg, col, count, current_timestamp, lit
+
+from spark_config import build_spark_session
 
 
 FEATURE_COLUMNS = [
@@ -66,13 +67,12 @@ class KMeansJob:
             self.spark.stop()
 
     def build_spark(self):
-        builder = SparkSession.builder.appName("MySQLKMeans").master(self.args.spark_master)
-        if self.args.jdbc_jar:
-            builder = builder.config("spark.jars", self.args.jdbc_jar)
-
-        spark = builder.getOrCreate()
-        spark.sparkContext.setLogLevel("ERROR")
-        return spark
+        extra_config = {"spark.jars": self.args.jdbc_jar} if self.args.jdbc_jar else None
+        return build_spark_session(
+            app_name="MySQLKMeans",
+            master=self.args.spark_master,
+            extra_config=extra_config,
+        )
 
     def clean_product_nutrition(self, source_df):
         missing = sorted(set(META_COLUMNS + FEATURE_COLUMNS) - set(source_df.columns))
